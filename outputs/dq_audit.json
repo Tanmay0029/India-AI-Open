@@ -1,0 +1,616 @@
+{
+  "qa_checks": [
+    {
+      "check_name": "unmapped_cities_silver",
+      "expected": 0.0,
+      "actual": 0.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "null_created_at_ist",
+      "expected": 0.0,
+      "actual": 0.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "duplicate_order_id_fact",
+      "expected": 0.0,
+      "actual": 0.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "row_reconciliation_exact",
+      "expected": 340249.0,
+      "actual": 340249.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "orphan_customer_fk",
+      "expected": 0.0,
+      "actual": 0.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "orphan_store_fk",
+      "expected": 0.0,
+      "actual": 0.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "orphan_rider_fk",
+      "expected": 0.0,
+      "actual": 0.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "orphan_date_fk",
+      "expected": 0.0,
+      "actual": 0.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "orphan_hour_fk",
+      "expected": 0.0,
+      "actual": 0.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "cross_dim_city_mismatch",
+      "expected": 0.0,
+      "actual": 0.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "store_nights_spine_count",
+      "expected": 896.0,
+      "actual": 896.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "store_nights_fixed_cost_total",
+      "expected": 2060800.0,
+      "actual": 2060800.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "allocated_cost_reconciles_to_fixed",
+      "expected": 2060800.0,
+      "actual": 2060799.9999999236,
+      "status": "PASS"
+    },
+    {
+      "check_name": "orphan_refunds_unmatched",
+      "expected": 0.0,
+      "actual": 0.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "refund_sum_reconciles",
+      "expected": 3374553.4499999997,
+      "actual": 3374553.449999999,
+      "status": "PASS"
+    },
+    {
+      "check_name": "invalid_numeric_domain",
+      "expected": 0.0,
+      "actual": 0.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "night_orders_non_night_store",
+      "expected": 0.0,
+      "actual": 0.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "promo_window_violation",
+      "expected": 0.0,
+      "actual": 0.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "customer_experiment_cardinality_mismatch",
+      "expected": 42000.0,
+      "actual": 42000.0,
+      "status": "PASS"
+    },
+    {
+      "check_name": "dup_conflict_after_normalization",
+      "expected": 0.0,
+      "actual": 0.0,
+      "status": "PASS"
+    }
+  ],
+  "dq_steps": [
+    {
+      "step_num": 1,
+      "step_name": "Raw rows ingested (bronze.orders_raw)",
+      "rows_after": 340249,
+      "rows_delta": 0,
+      "notes": "Full untouched source extract"
+    },
+    {
+      "step_num": 2,
+      "step_name": "Standardize city spellings (13 -> 4)",
+      "rows_after": 340249,
+      "rows_delta": 102359,
+      "notes": "Rows rewritten via city_map (BLR/Bangalore/bengaluru /Bombay/mumbai/Gurgaon/gurugram/Hyd/hyderabad )"
+    },
+    {
+      "step_num": 3,
+      "step_name": "Convert UTC -> IST (legacy_pos, +05:30)",
+      "rows_after": 340249,
+      "rows_delta": 102224,
+      "notes": "Rows converted from UTC ISO (...Z) to Asia/Kolkata IST"
+    },
+    {
+      "step_num": 4,
+      "step_name": "Deduplicate on order_id (Order A: after city+tz fix)",
+      "rows_after": 336547,
+      "rows_delta": -3702,
+      "notes": "Exact full-row dupes alone would only catch 1133 rows"
+    },
+    {
+      "step_num": 5,
+      "step_name": "Remove QA test orders (is_test = TRUE, post-dedupe)",
+      "rows_after": 335647,
+      "rows_delta": -900,
+      "notes": "917 raw test rows (17 were also duplicates -> 900 unique remaining)"
+    },
+    {
+      "step_num": 6,
+      "step_name": "Separate CANCELLED orders (kept in silver.order_events)",
+      "rows_after": 326986,
+      "rows_delta": -8661,
+      "notes": "Excluded from delivered fact_orders; retained for cancellation-rate checks"
+    },
+    {
+      "step_num": 7,
+      "step_name": "Roll up REFUNDED -R rows onto parent orders",
+      "rows_after": 316981,
+      "rows_delta": -10005,
+      "notes": "10,005 unique -R refunds linked 1:0..1 to delivered parent orders (0 orphans)"
+    }
+  ],
+  "city_raw_mapping": [
+    {
+      "raw_city": "Bengaluru",
+      "city_clean": "Bengaluru",
+      "raw_rows": 80300
+    },
+    {
+      "raw_city": "bengaluru ",
+      "city_clean": "Bengaluru",
+      "raw_rows": 11624
+    },
+    {
+      "raw_city": "Bangalore",
+      "city_clean": "Bengaluru",
+      "raw_rows": 11578
+    },
+    {
+      "raw_city": "BLR",
+      "city_clean": "Bengaluru",
+      "raw_rows": 11501
+    },
+    {
+      "raw_city": "Gurugram",
+      "city_clean": "Gurugram",
+      "raw_rows": 42640
+    },
+    {
+      "raw_city": "Gurgaon",
+      "city_clean": "Gurugram",
+      "raw_rows": 9228
+    },
+    {
+      "raw_city": "gurugram",
+      "city_clean": "Gurugram",
+      "raw_rows": 9088
+    },
+    {
+      "raw_city": "Hyderabad",
+      "city_clean": "Hyderabad",
+      "raw_rows": 42111
+    },
+    {
+      "raw_city": "hyderabad ",
+      "city_clean": "Hyderabad",
+      "raw_rows": 9041
+    },
+    {
+      "raw_city": "Hyd",
+      "city_clean": "Hyderabad",
+      "raw_rows": 9035
+    },
+    {
+      "raw_city": "Mumbai",
+      "city_clean": "Mumbai",
+      "raw_rows": 72839
+    },
+    {
+      "raw_city": "Bombay",
+      "city_clean": "Mumbai",
+      "raw_rows": 15687
+    },
+    {
+      "raw_city": "mumbai",
+      "city_clean": "Mumbai",
+      "raw_rows": 15577
+    }
+  ],
+  "hourly_tz_check": [
+    {
+      "hour": 0,
+      "app_cnt": 9502,
+      "pos_raw_cnt": 549,
+      "pos_ist_cnt": 4135
+    },
+    {
+      "hour": 1,
+      "app_cnt": 7134,
+      "pos_raw_cnt": 1535,
+      "pos_ist_cnt": 2965
+    },
+    {
+      "hour": 2,
+      "app_cnt": 4461,
+      "pos_raw_cnt": 2289,
+      "pos_ist_cnt": 1940
+    },
+    {
+      "hour": 3,
+      "app_cnt": 2697,
+      "pos_raw_cnt": 3131,
+      "pos_ist_cnt": 1166
+    },
+    {
+      "hour": 4,
+      "app_cnt": 396,
+      "pos_raw_cnt": 4123,
+      "pos_ist_cnt": 168
+    },
+    {
+      "hour": 5,
+      "app_cnt": 239,
+      "pos_raw_cnt": 4960,
+      "pos_ist_cnt": 110
+    },
+    {
+      "hour": 6,
+      "app_cnt": 2506,
+      "pos_raw_cnt": 5436,
+      "pos_ist_cnt": 1042
+    },
+    {
+      "hour": 7,
+      "app_cnt": 4496,
+      "pos_raw_cnt": 5034,
+      "pos_ist_cnt": 1933
+    },
+    {
+      "hour": 8,
+      "app_cnt": 6409,
+      "pos_raw_cnt": 4533,
+      "pos_ist_cnt": 2712
+    },
+    {
+      "hour": 9,
+      "app_cnt": 8790,
+      "pos_raw_cnt": 4630,
+      "pos_ist_cnt": 3645
+    },
+    {
+      "hour": 10,
+      "app_cnt": 10559,
+      "pos_raw_cnt": 5174,
+      "pos_ist_cnt": 4537
+    },
+    {
+      "hour": 11,
+      "app_cnt": 12658,
+      "pos_raw_cnt": 6003,
+      "pos_ist_cnt": 5400
+    },
+    {
+      "hour": 12,
+      "app_cnt": 12750,
+      "pos_raw_cnt": 7107,
+      "pos_ist_cnt": 5450
+    },
+    {
+      "hour": 13,
+      "app_cnt": 10580,
+      "pos_raw_cnt": 7966,
+      "pos_ist_cnt": 4524
+    },
+    {
+      "hour": 14,
+      "app_cnt": 10822,
+      "pos_raw_cnt": 8331,
+      "pos_ist_cnt": 4561
+    },
+    {
+      "hour": 15,
+      "app_cnt": 10702,
+      "pos_raw_cnt": 7908,
+      "pos_ist_cnt": 4632
+    },
+    {
+      "hour": 16,
+      "app_cnt": 13098,
+      "pos_raw_cnt": 6525,
+      "pos_ist_cnt": 5707
+    },
+    {
+      "hour": 17,
+      "app_cnt": 15245,
+      "pos_raw_cnt": 4688,
+      "pos_ist_cnt": 6493
+    },
+    {
+      "hour": 18,
+      "app_cnt": 16989,
+      "pos_raw_cnt": 3962,
+      "pos_ist_cnt": 7582
+    },
+    {
+      "hour": 19,
+      "app_cnt": 19431,
+      "pos_raw_cnt": 3581,
+      "pos_ist_cnt": 8335
+    },
+    {
+      "hour": 20,
+      "app_cnt": 19219,
+      "pos_raw_cnt": 2401,
+      "pos_ist_cnt": 8331
+    },
+    {
+      "hour": 21,
+      "app_cnt": 17246,
+      "pos_raw_cnt": 1572,
+      "pos_ist_cnt": 7469
+    },
+    {
+      "hour": 22,
+      "app_cnt": 13219,
+      "pos_raw_cnt": 650,
+      "pos_ist_cnt": 5670
+    },
+    {
+      "hour": 23,
+      "app_cnt": 8877,
+      "pos_raw_cnt": 136,
+      "pos_ist_cnt": 3717
+    }
+  ],
+  "dup_breakdown": {
+    "raw_rows": 340249,
+    "exact_full_row_dups": 1133,
+    "total_dup_order_id_rows": 3702,
+    "non_test_dup_order_id_rows": 3685,
+    "test_dup_order_id_rows": 17,
+    "raw_test_rows": 917,
+    "unique_test_rows": 900,
+    "raw_utc_rows": 102224,
+    "city_rewritten_rows": 102359,
+    "unique_cancelled_rows": 8661,
+    "unique_refund_rows": 10005,
+    "unique_delivered_rows": 316981
+  },
+  "refund_lag_audit": {
+    "total_refunds": 10005.0,
+    "min_lag_hrs": 6.0,
+    "median_lag_hrs": 6.0,
+    "max_lag_hrs": 6.0,
+    "flips_day_night": 4303.0,
+    "crosses_launch_date": 33.0,
+    "spills_to_nov23": 36.0,
+    "pre_launch_fake_night": 1487.0,
+    "total_refund_inr": 3374553.45,
+    "full_refunds": 66.0,
+    "partial_refunds": 9939.0
+  },
+  "refund_timing_comparison": [
+    {
+      "is_post_launch": false,
+      "is_night": false,
+      "correct_cnt": 4328,
+      "correct_gmv": 1491772.42,
+      "naive_cnt": 2834,
+      "naive_gmv": 983758.22
+    },
+    {
+      "is_post_launch": false,
+      "is_night": true,
+      "correct_cnt": 0,
+      "correct_gmv": 0.0,
+      "naive_cnt": 1461,
+      "naive_gmv": 494798.04
+    },
+    {
+      "is_post_launch": true,
+      "is_night": false,
+      "correct_cnt": 4320,
+      "correct_gmv": 1503782.75,
+      "naive_cnt": 4225,
+      "naive_gmv": 1378884.67
+    },
+    {
+      "is_post_launch": true,
+      "is_night": true,
+      "correct_cnt": 1357,
+      "correct_gmv": 378998.28,
+      "naive_cnt": 1485,
+      "naive_gmv": 517112.52
+    }
+  ],
+  "dim_coverage": {
+    "total_stores": 28,
+    "active_stores": 28,
+    "night_enabled_stores": 16,
+    "total_riders": 240,
+    "active_riders": 240,
+    "total_customers": 42000,
+    "active_customers_all_16w": 40334,
+    "store_nights_total": 896,
+    "store_nights_zero_orders": 0
+  },
+  "schema_inventory": [
+    {
+      "table_schema": "bronze",
+      "table_name": "cost_rider_by_hour_raw",
+      "table_type": "BASE TABLE",
+      "n_cols": 2,
+      "n_rows": 24
+    },
+    {
+      "table_schema": "bronze",
+      "table_name": "cost_sheet_raw",
+      "table_type": "BASE TABLE",
+      "n_cols": 4,
+      "n_rows": 1
+    },
+    {
+      "table_schema": "bronze",
+      "table_name": "customers_raw",
+      "table_type": "BASE TABLE",
+      "n_cols": 3,
+      "n_rows": 42000
+    },
+    {
+      "table_schema": "bronze",
+      "table_name": "experiment_assignment_raw",
+      "table_type": "BASE TABLE",
+      "n_cols": 3,
+      "n_rows": 42000
+    },
+    {
+      "table_schema": "bronze",
+      "table_name": "orders_raw",
+      "table_type": "BASE TABLE",
+      "n_cols": 15,
+      "n_rows": 340249
+    },
+    {
+      "table_schema": "bronze",
+      "table_name": "riders_raw",
+      "table_type": "BASE TABLE",
+      "n_cols": 2,
+      "n_rows": 240
+    },
+    {
+      "table_schema": "bronze",
+      "table_name": "stores_raw",
+      "table_type": "BASE TABLE",
+      "n_cols": 3,
+      "n_rows": 28
+    },
+    {
+      "table_schema": "gold",
+      "table_name": "dim_cost_params",
+      "table_type": "BASE TABLE",
+      "n_cols": 3,
+      "n_rows": 3
+    },
+    {
+      "table_schema": "gold",
+      "table_name": "dim_customers",
+      "table_type": "BASE TABLE",
+      "n_cols": 5,
+      "n_rows": 42000
+    },
+    {
+      "table_schema": "gold",
+      "table_name": "dim_date",
+      "table_type": "BASE TABLE",
+      "n_cols": 8,
+      "n_rows": 113
+    },
+    {
+      "table_schema": "gold",
+      "table_name": "dim_hour_cost",
+      "table_type": "BASE TABLE",
+      "n_cols": 4,
+      "n_rows": 24
+    },
+    {
+      "table_schema": "gold",
+      "table_name": "dim_riders",
+      "table_type": "BASE TABLE",
+      "n_cols": 2,
+      "n_rows": 240
+    },
+    {
+      "table_schema": "gold",
+      "table_name": "dim_stores",
+      "table_type": "BASE TABLE",
+      "n_cols": 3,
+      "n_rows": 28
+    },
+    {
+      "table_schema": "gold",
+      "table_name": "fact_orders",
+      "table_type": "BASE TABLE",
+      "n_cols": 14,
+      "n_rows": 316981
+    },
+    {
+      "table_schema": "gold",
+      "table_name": "fact_store_nights",
+      "table_type": "BASE TABLE",
+      "n_cols": 4,
+      "n_rows": 896
+    },
+    {
+      "table_schema": "gold",
+      "table_name": "vw_experiment_user_panel",
+      "table_type": "VIEW",
+      "n_cols": 23,
+      "n_rows": 42000
+    },
+    {
+      "table_schema": "gold",
+      "table_name": "vw_orders_analytics",
+      "table_type": "VIEW",
+      "n_cols": 36,
+      "n_rows": 316981
+    },
+    {
+      "table_schema": "silver",
+      "table_name": "city_map",
+      "table_type": "BASE TABLE",
+      "n_cols": 2,
+      "n_rows": 9
+    },
+    {
+      "table_schema": "silver",
+      "table_name": "dq_audit_summary",
+      "table_type": "BASE TABLE",
+      "n_cols": 5,
+      "n_rows": 7
+    },
+    {
+      "table_schema": "silver",
+      "table_name": "order_events",
+      "table_type": "BASE TABLE",
+      "n_cols": 19,
+      "n_rows": 335647
+    },
+    {
+      "table_schema": "silver",
+      "table_name": "orders_standardized",
+      "table_type": "BASE TABLE",
+      "n_cols": 22,
+      "n_rows": 340249
+    },
+    {
+      "table_schema": "silver",
+      "table_name": "refunds",
+      "table_type": "BASE TABLE",
+      "n_cols": 11,
+      "n_rows": 10005
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# Python cache / env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets / local config
+.env
+.streamlit/secrets.toml
+
+# OS / temp
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Duplicate local copy of dataset/questions.md
+questions.txt.txt
+
+# Local database binary (rebuilt deterministically by src/build_pipeline.py)
+# Compact Parquet exports in data/processed/ are tracked for fast Streamlit Cloud startup.
+data/zippto.duckdb
+data/zippto.duckdb.wal
