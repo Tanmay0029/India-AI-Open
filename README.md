@@ -8,7 +8,7 @@
 | **1-Page CFO Memo (Markdown)** | [`docs/cfo_memo.md`](docs/cfo_memo.md) |
 | **12 Business Questions + SQL** | [`outputs/answers_12q.md`](outputs/answers_12q.md) & [`sql/05_twelve_questions.sql`](sql/05_twelve_questions.sql) |
 | **Executed Summary Notebook** | [`notebooks/zippto_night_owl_walkthrough.ipynb`](notebooks/zippto_night_owl_walkthrough.ipynb) |
-| **Live Public Dashboard** | `app/streamlit_app.py` *(add your deployed Streamlit Community Cloud URL here after deploy!)* |
+| **Live Public Dashboard** | https://india-ai-open-tanmay0029.streamlit.app/ |
 | **AI Judgment Log (M7)** | [`docs/ai_judgment.md`](docs/ai_judgment.md) |
 | **Submission & Deploy Checklist** | [`docs/submission_checklist.md`](docs/submission_checklist.md) |
 
